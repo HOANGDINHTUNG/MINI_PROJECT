@@ -1,0 +1,214 @@
+[PROMPT 01 - THIẾT LẬP VAI TRÒ, BỐI CẢNH VÀ CÁCH LÀM VIỆC]
+
+Bạn là IT Consultant, Senior System Analyst và Solution Architect có kinh nghiệm thiết kế hệ thống ngân hàng số. Tôi cần xây dựng SRS cho đề tài “Hệ thống Ngân hàng số Cốt lõi (Core Banking System)” phục vụ một ngân hàng số quy mô vừa tại Việt Nam.
+
+Mục tiêu của vòng này chưa phải viết SRS hoàn chỉnh. Hãy phân tích đề bài, xác định các giả định cần thiết, rủi ro hiểu sai và đề xuất phạm vi MVP hợp lý. Hệ thống bắt buộc có ít nhất 3 module cốt lõi và ít nhất 3 actor; tôi muốn thiết kế đủ sâu để thể hiện tư duy hệ thống nhưng không mở rộng sang cho vay, thẻ tín dụng hay đầu tư.
+
+Ràng buộc: viết bằng tiếng Việt; phân biệt rõ chức năng nghiệp vụ và giải pháp kỹ thuật; không bịa quy định pháp luật cụ thể; mọi quyết định chưa có dữ liệu phải ghi là “Giả định”; ưu tiên tính toàn vẹn tiền tệ, bảo mật và khả năng kiểm toán.
+
+Đầu ra chỉ gồm: (1) danh sách câu hỏi/giả định; (2) phạm vi đề xuất; (3) danh sách actor; (4) danh sách module; (5) các rủi ro cần xử lý ở các prompt sau. Không viết lời chào hoặc câu kết xã giao.
+
+
+[PROMPT 02 - CHỐT PHẠM VI VÀ ACTOR]
+
+Dựa trên phân tích trước, hãy chốt phạm vi theo các giả định sau: ngân hàng hỗ trợ khách hàng cá nhân; đơn vị tiền mặc định là VND nhưng mô hình dữ liệu phải sẵn sàng cho ISO 4217; có chuyển tiền nội bộ và liên ngân hàng mô phỏng; giao dịch liên ngân hàng chỉ dừng ở mức tích hợp cổng thanh toán giả lập; không triển khai tiền gửi có kỳ hạn, khoản vay, thẻ và tính lãi.
+
+Hãy xác định chính xác trách nhiệm và ranh giới quyền hạn cho 5 actor: Khách hàng, Giao dịch viên, Nhân viên tuân thủ/KYC, Quản trị viên hệ thống và Kiểm toán viên. Kiểm tra xung đột nhiệm vụ; Quản trị viên không được tự ý sửa số dư hoặc xóa audit log; Kiểm toán viên chỉ đọc.
+
+Đầu ra: bảng Actor - Mục tiêu - Chức năng được phép - Chức năng bị cấm; tiếp theo là danh sách 6 module tối đa và mối phụ thuộc giữa chúng. Đánh mã ACT-01..., MOD-01... để tái sử dụng trong ma trận truy vết.
+
+
+[PROMPT 03 - XÁC ĐỊNH PHẠM VI IN-SCOPE VÀ OUT-OF-SCOPE]
+
+Hãy phản biện phạm vi vừa chốt như một reviewer độc lập. Tìm các điểm dễ “phình phạm vi” hoặc mơ hồ trong khái niệm Core Banking. Sau đó viết lại phần Scope của SRS gồm: mục tiêu kinh doanh, in-scope, out-of-scope, giả định, phụ thuộc bên ngoài và tiêu chí thành công đo được.
+
+Ràng buộc: giữ đúng bài toán 30 phút; không biến tài liệu thành thiết kế ngân hàng thương mại hoàn chỉnh; vẫn phải bao phủ onboarding/KYC, tài khoản thanh toán, số dư, người thụ hưởng, chuyển tiền, sao kê, phê duyệt, phân quyền, audit và thông báo. Mọi mục phải ngắn gọn, kiểm thử được và không trùng ý.
+
+
+[PROMPT 04 - XÂY DỰNG USER STORIES THEO ACTOR]
+
+Từ actor và phạm vi đã chốt, hãy sinh bộ User Story theo mẫu “Là [actor], tôi muốn [mục tiêu], để [giá trị]”. Mỗi story phải có mã US-xx, mức ưu tiên MoSCoW và 2-4 Acceptance Criteria theo cú pháp Given/When/Then.
+
+Yêu cầu tối thiểu: Khách hàng 6 story; Giao dịch viên 2 story; Nhân viên KYC 2 story; Quản trị viên 2 story; Kiểm toán viên 2 story. Phải có story cho đăng ký + KYC, mở tài khoản, xem số dư khả dụng, quản lý người thụ hưởng, chuyển tiền có OTP, chống gửi trùng, sao kê, maker-checker, khóa tài khoản, quản lý role và tra cứu audit log.
+
+Không dùng các tiêu chí mơ hồ như “nhanh”, “an toàn”, “dễ dùng” nếu không có điều kiện kiểm chứng.
+
+
+[PROMPT 05 - REVIEW USER STORIES VÀ BỔ SUNG NGOẠI LỆ]
+
+Đóng vai Business Analyst Reviewer. Hãy kiểm tra bộ User Story vừa tạo để phát hiện thiếu luồng biên và xung đột nghiệp vụ. Đặc biệt kiểm tra: KYC bị từ chối và nộp lại; tài khoản bị khóa; số dư khả dụng nhỏ hơn số dư sổ cái do khoản giữ; hạn mức ngày; OTP sai/hết hạn; idempotency khi người dùng bấm gửi lại; giao dịch ở trạng thái không xác định khi cổng liên ngân hàng timeout; phân tách maker-checker; tra cứu lịch sử trạng thái.
+
+Đầu ra gồm hai phần: (1) bảng lỗi/thiếu sót và hướng sửa; (2) các User Story mới hoặc Acceptance Criteria cần thay thế. Không lặp lại toàn bộ story đã đúng.
+
+
+[PROMPT 06 - ĐẶC TẢ YÊU CẦU CHỨC NĂNG]
+
+Hãy chuyển bộ User Story đã hiệu chỉnh thành Functional Requirements có mã theo module: AUTH-xx, KYC-xx, ACC-xx, TRF-xx, LED-xx, ADM-xx, AUD-xx, NTF-xx. Mỗi yêu cầu ghi: mô tả, actor, đầu vào, điều kiện trước, kết quả, lỗi chính và mức ưu tiên.
+
+Ràng buộc nghiệp vụ: hệ thống không cho phép sửa trực tiếp số dư; mọi biến động tiền phải qua Journal Entry cân bằng; thao tác nhạy cảm phải ghi Audit Log; các lệnh tạo giao dịch phải nhận Idempotency-Key; RBAC được kiểm tra ở cả endpoint và service; dữ liệu không bị hard-delete nếu đã phát sinh giao dịch.
+
+Đầu ra dùng bảng gọn, không viết mã nguồn, không mô tả UI chi tiết.
+
+
+[PROMPT 07 - ĐỊNH NGHĨA BUSINESS RULES VÀ STATE MACHINE]
+
+Hãy viết Business Rules có mã BR-001... cho Core Banking, chia theo: định danh/KYC, tài khoản, số dư, chuyển tiền, ledger, phê duyệt, bảo mật và audit. Sau đó định nghĩa state machine cho KYC, Bank Account và Transfer.
+
+Các trạng thái tối thiểu:
+- KYC: DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, EXPIRED.
+- Account: PENDING, ACTIVE, FROZEN, CLOSED.
+- Transfer: CREATED, OTP_PENDING, AUTHORIZED, PROCESSING, POSTED, FAILED, REVERSED, UNKNOWN.
+
+Chỉ rõ chuyển trạng thái hợp lệ, actor/hành động kích hoạt, điều kiện bảo vệ và trạng thái kết thúc. Không cho phép chuyển tùy ý; không dùng trạng thái PAID cho nghiệp vụ chuyển tiền.
+
+
+[PROMPT 08 - LÀM SÂU LOGIC TIỀN TỆ VÀ CHỐNG TRÙNG]
+
+Phần trước vẫn chưa đủ sâu về toàn vẹn tiền. Hãy bổ sung và sửa các quy tắc sau:
+1. Phân biệt ledger balance và available balance; available balance = ledger balance - active holds.
+2. Giao dịch chuyển tiền nội bộ và bút toán ledger phải được commit nguyên tử trong cùng transaction database.
+3. Mỗi Journal Entry có tối thiểu hai Ledger Posting; tổng Debit phải bằng tổng Credit theo từng currency.
+4. Không cập nhật/xóa posting đã POSTED; sửa sai bằng reversal tham chiếu giao dịch gốc.
+5. Idempotency-Key phải duy nhất theo customer + operation trong cửa sổ lưu trữ; cùng key/cùng payload trả lại kết quả cũ, cùng key/khác payload trả conflict.
+6. Dùng khóa bi quan hoặc optimistic version phù hợp để ngăn double-spend; nêu rõ thứ tự khóa tài khoản để tránh deadlock.
+7. Chuyển liên ngân hàng timeout phải vào UNKNOWN để reconciliation quyết định POSTED/FAILED/REVERSED, không tự đoán thất bại.
+
+Đầu ra: business rules sửa đổi và pseudoflow cho xử lý chuyển tiền; không viết code theo ngôn ngữ cụ thể.
+
+
+[PROMPT 09 - THIẾT KẾ USE CASE DIAGRAM BẰNG MERMAID]
+
+Hãy tạo Use Case Diagram cho toàn hệ thống bằng Mermaid. Vì Mermaid không có cú pháp useCaseDiagram chuẩn ổn định, hãy dùng flowchart LR với actor ở hai phía và các use case đặt trong subgraph “CORE BANKING SYSTEM”. Thể hiện rõ 5 actor và nhóm hành động chính của từng actor.
+
+Ràng buộc: sơ đồ phải đọc được khi render trên khổ A4; nhãn tiếng Việt ngắn; không nối mọi actor vào mọi use case; không mô tả database hoặc công nghệ trong Use Case; dùng classDef khác nhau cho actor, customer use case và back-office use case. Trả về đúng một khối Mermaid, không giải thích ngoài sơ đồ.
+
+
+[PROMPT 10 - PHẢN BIỆN VÀ SỬA USE CASE DIAGRAM]
+
+Hãy review Use Case Diagram vừa tạo theo tiêu chí chấm bài: hành động của từng actor có rõ không, có thiếu actor Quản trị viên/Kiểm toán viên không, có nhầm quyền KYC giữa Giao dịch viên và Nhân viên tuân thủ không, có thể hiện maker-checker và audit không. Chỉ ra tối đa 8 lỗi quan trọng.
+
+Sau đó sinh lại sơ đồ Mermaid đã sửa. Tách thành 2 hình nếu một hình quá dày: (A) Khách hàng và giao dịch; (B) Back-office, quản trị và kiểm toán. Các sơ đồ cuối phải không cắt nhãn khi render và không chứa quan hệ vô nghĩa.
+
+
+[PROMPT 11 - ĐẶC TẢ USE CASE CHI TIẾT]
+
+Hãy đặc tả chi tiết 10 use case quan trọng nhất: đăng nhập/MFA, nộp KYC, duyệt KYC, mở tài khoản, xem số dư, quản lý người thụ hưởng, chuyển tiền, xem sao kê, khóa/mở khóa tài khoản và tra cứu audit log.
+
+Mỗi use case có: ID, mục tiêu, actor chính/phụ, tiền điều kiện, trigger, luồng chính đánh số, luồng thay thế/ngoại lệ, hậu điều kiện, business rule liên quan. Luồng chuyển tiền phải mô tả OTP, hạn mức, available balance, idempotency, hold, ledger posting, thông báo và trường hợp timeout liên ngân hàng. Không để cụm từ “xử lý như bình thường”.
+
+
+[PROMPT 12 - XÂY DỰNG MÔ HÌNH DỮ LIỆU KHÁI NIỆM]
+
+Từ chức năng và business rules, hãy đề xuất mô hình dữ liệu quan hệ. Trước khi vẽ ERD, lập danh sách entity với mục đích và khóa chính/khóa ngoại quan trọng.
+
+Bắt buộc xem xét các entity: USER, ROLE, USER_ROLE, CUSTOMER, KYC_PROFILE, KYC_DOCUMENT, BANK_ACCOUNT, ACCOUNT_HOLDER, BENEFICIARY, BALANCE_HOLD, TRANSFER, TRANSFER_EVENT, LEDGER_ACCOUNT, JOURNAL_ENTRY, LEDGER_POSTING, REFRESH_TOKEN, NOTIFICATION, AUDIT_LOG, SYSTEM_LIMIT.
+
+Ràng buộc: role là quan hệ N-N; khách hàng có thể có tài khoản đồng sở hữu qua ACCOUNT_HOLDER; KYC lưu được các lần nộp lại; chuyển tiền giữ lịch sử trạng thái; sổ cái kép không gộp JOURNAL_ENTRY và LEDGER_POSTING; các giá trị tiền dùng DECIMAL, không dùng FLOAT/DOUBLE; timestamp phải nêu timezone strategy; dữ liệu nhạy cảm cần đánh dấu mã hóa/masking.
+
+
+[PROMPT 13 - TẠO ERD MERMAID PHIÊN BẢN 1]
+
+Hãy sinh ERD bằng Mermaid erDiagram từ mô hình dữ liệu vừa đề xuất. Mỗi entity chỉ hiển thị các cột quan trọng để sơ đồ không quá tải, nhưng phải có PK/FK, trạng thái và trường tiền tệ thiết yếu. Ghi đúng cardinality 1-1, 1-N và N-N thông qua bảng liên kết.
+
+Đầu ra chỉ là một khối Mermaid. Sơ đồ phải render được; tên cột snake_case; không sử dụng kiểu dữ liệu không được Mermaid ER hỗ trợ; không chèn comment dài trong entity.
+
+
+[PROMPT 14 - REVIEW ERD VÀ TÌM LỖI TOÀN VẸN]
+
+Đóng vai Data Architect và kiểm tra ERD phiên bản 1. Tìm lỗi theo checklist:
+- USER-ROLE đã tách USER_ROLE chưa?
+- CUSTOMER-BANK_ACCOUNT đã hỗ trợ đồng sở hữu bằng ACCOUNT_HOLDER chưa?
+- KYC có lưu lịch sử nộp lại và tài liệu không?
+- TRANSFER có source_account bắt buộc, destination nội bộ tùy chọn và snapshot đích ngoài ngân hàng không?
+- Mỗi thay đổi trạng thái có TRANSFER_EVENT không?
+- JOURNAL_ENTRY-LEDGER_POSTING có đảm bảo 1-N và nguyên tắc debit=credit không?
+- BANK_ACCOUNT có ánh xạ đến tài khoản sổ cái nhưng LEDGER_ACCOUNT vẫn hỗ trợ tài khoản hệ thống không?
+- Có BALANCE_HOLD, REFRESH_TOKEN, AUDIT_LOG và SYSTEM_LIMIT chưa?
+- Có unique constraint/index logic cần thiết nào chưa thể hiện?
+
+Đầu ra: bảng Vấn đề - Hậu quả - Cách sửa; không tạo ERD mới ở vòng này.
+
+
+[PROMPT 15 - TẠO ERD MERMAID PHIÊN BẢN CUỐI]
+
+Hãy áp dụng toàn bộ sửa đổi từ vòng review để tạo ERD Mermaid phiên bản cuối. Bổ sung các ràng buộc logic vào phần ghi chú ngay sau sơ đồ: unique user email; unique account_number; unique (customer_id, operation, idempotency_key); unique posting reference phù hợp; index phục vụ statement và audit; CHECK amount > 0; CHECK debit/credit side; optimistic version trên tài khoản; không cascade delete dữ liệu tài chính.
+
+Ràng buộc: khối Mermaid chỉ chứa cú pháp hợp lệ; phần ghi chú không nằm trong khối Mermaid. Sơ đồ cuối phải đủ rõ để render thành ảnh trong SRS.
+
+
+[PROMPT 16 - THIẾT KẾ KIẾN TRÚC LOGIC]
+
+Hãy đề xuất kiến trúc logic cho MVP Core Banking. Tôi ưu tiên Modular Monolith với Java/Spring Boot và PostgreSQL để giữ transaction ACID giữa Transfer và Ledger, nhưng kiến trúc phải cho phép tách module sau này.
+
+Hãy tạo Mermaid flowchart thể hiện: Web/Mobile/Back-office, API layer, các module Auth & IAM, Customer & KYC, Account, Transfer, Ledger, Admin & Audit, PostgreSQL, Redis, Object Storage và Message Broker/Outbox. Chỉ rõ đường đồng bộ và bất đồng bộ. Notification nhận event qua outbox; không được để broker quyết định tính đúng sai của số dư.
+
+Sau sơ đồ, giải thích ngắn nguyên tắc module boundary, transaction boundary, outbox và lý do chưa chọn microservices. Không quảng cáo công nghệ.
+
+
+[PROMPT 17 - THIẾT KẾ SEQUENCE GIAO DỊCH CHUYỂN TIỀN]
+
+Hãy tạo Mermaid sequenceDiagram cho luồng chuyển tiền sau khi khách hàng đã nhập OTP hợp lệ. Thành phần: Customer App, Transfer API, Risk/Limit, Account Service, Ledger, PostgreSQL, Outbox Worker, Notification và External Payment Gateway.
+
+Thể hiện rõ: kiểm tra Idempotency-Key; khóa tài khoản nguồn; kiểm tra trạng thái/hạn mức/số dư khả dụng; tạo hold nếu cần; với nội bộ thì ghi Transfer + Journal Entry + Posting nguyên tử; với liên ngân hàng thì gửi qua gateway và xử lý SUCCESS/FAILED/TIMEOUT; TIMEOUT chuyển UNKNOWN và reconciliation xử lý sau; commit trước khi phát thông báo; retry notification không làm lặp bút toán.
+
+Đầu ra chỉ là Mermaid hợp lệ, nhãn ngắn để render rõ.
+
+
+[PROMPT 18 - ĐẶC TẢ PHI CHỨC NĂNG VÀ BẢO MẬT]
+
+Hãy viết Non-functional Requirements có mã NFR-xx, giá trị đo được và cách xác minh cho các nhóm: Security, Performance, Availability, Reliability, Auditability, Privacy, Maintainability, Observability, Backup/DR và Accessibility.
+
+Tối thiểu phải có: TLS; mật khẩu Argon2id hoặc BCrypt; MFA/OTP có thời hạn và giới hạn lần thử; RBAC + least privilege; mã hóa dữ liệu nhạy cảm at rest; masking log; rate limit; session/refresh-token rotation và revoke; p95 cho API đọc và chuyển tiền; RPO/RTO giả định; audit append-only; trace/correlation ID; cảnh báo giao dịch bất thường; backup restore test. Không khẳng định “tuân thủ tuyệt đối” luật nếu chưa có legal review.
+
+
+[PROMPT 19 - THIẾT KẾ API MỨC KHÁI NIỆM]
+
+Hãy lập danh mục REST API cốt lõi ở mức System Design, không viết OpenAPI đầy đủ. Mỗi endpoint có Method, Path, Actor, mục đích, request chính, response/status code và business rule quan trọng.
+
+Phải có nhóm /auth, /customers/me/kyc, /accounts, /beneficiaries, /transfers, /statements, /backoffice/kyc, /backoffice/accounts, /admin/users, /admin/roles và /audit-logs. Dùng POST cho hành động tạo/chuyển trạng thái có side effect; PATCH cho cập nhật một phần; không dùng GET để thay đổi dữ liệu; lệnh tạo transfer bắt buộc header Idempotency-Key; lỗi dùng Problem Details nhất quán.
+
+
+[PROMPT 20 - MA TRẬN PHÂN QUYỀN VÀ TRUY VẾT]
+
+Hãy tạo hai bảng:
+1. Ma trận quyền Actor x Capability với ký hiệu C (create), R (read), U (update/execute), A (approve), - (không có quyền). Phải thể hiện maker-checker và quyền chỉ đọc của Auditor.
+2. Ma trận truy vết Requirement Traceability: Business Objective -> User Story -> Functional Requirement -> Use Case -> Entity/Module -> Test Scenario.
+
+Ràng buộc: ít nhất 12 dòng truy vết đại diện cho toàn bộ module; mọi chức năng P0 phải có đường truy vết; không gán quyền sửa số dư hoặc xóa audit log cho bất kỳ actor nào.
+
+
+[PROMPT 21 - LẮP GHÉP TÀI LIỆU SRS HOÀN CHỈNH]
+
+Hãy lắp ghép các kết quả đã được hiệu chỉnh thành một tài liệu SRS tiếng Việt hoàn chỉnh theo cấu trúc:
+1. Thông tin tài liệu và lịch sử phiên bản
+2. Giới thiệu
+3. Bối cảnh, phạm vi, giả định và ngoài phạm vi
+4. Actor và phân quyền
+5. Module và kiến trúc hệ thống
+6. User Stories và Acceptance Criteria
+7. Functional Requirements
+8. Business Rules và state machine
+9. Use Case Diagram và đặc tả Use Case
+10. ERD và từ điển dữ liệu
+11. API khái niệm
+12. Non-functional Requirements
+13. Ma trận truy vết
+14. Rủi ro, tiêu chí nghiệm thu và phụ lục thuật ngữ.
+
+Ràng buộc trình bày: dùng mã ID nhất quán; không để nội dung mâu thuẫn giữa các phần; không để nguyên mã Mermaid trong bản Word/PDF mà phải đặt vị trí hình ảnh render; đặt caption cho mọi hình/bảng; không có lời chào, “Here is your document”, “I hope this helps”, placeholder rác hoặc nhận xét về việc AI tạo tài liệu.
+
+
+[PROMPT 22 - KIỂM ĐỊNH CUỐI THEO RUBRIC 100 ĐIỂM]
+
+Đóng vai giảng viên chấm bài và QA Lead. Hãy audit bản SRS theo đúng 4 nhóm tiêu chí: Prompting 30 điểm, Logic nghiệp vụ 30 điểm, Mermaid 20 điểm, Format 20 điểm. Lập checklist pass/fail và chỉ ra mọi lỗi còn lại.
+
+Kiểm tra bắt buộc: có >=3 actor và >=3 module; actor-use case rõ; ERD cardinality đúng; role và account holder N-N qua bảng nối; ledger ghi sổ kép; idempotency; maker-checker; KYC và transfer có state history; không sửa/xóa bút toán đã posted; timeout liên ngân hàng không bị kết luận sai; tất cả Mermaid đã render thành ảnh; hình không bị cắt; bảng không tràn lề; không còn mã Mermaid hay câu rác AI; mã US/FR/BR/UC/NFR khớp ma trận truy vết.
+
+Sau checklist, hãy đưa ra danh sách sửa cuối theo thứ tự ưu tiên. Không viết lại cả tài liệu nếu chỉ cần sửa cục bộ.
+
+
+[PROMPT 23 - CHỈNH SỬA VÀ XUẤT BẢN NỘP]
+
+Hãy áp dụng toàn bộ lỗi còn lại từ vòng audit vào bản SRS. Chuẩn hóa font, heading, khoảng cách, bảng, caption, header/footer và đánh số trang. Render sơ đồ Use Case, ERD, kiến trúc và sequence thành ảnh PNG độ phân giải cao rồi nhúng đúng vị trí; tuyệt đối không để mã Mermaid trong file nộp.
+
+Xuất bản cuối thành “System_Design_SRS.pdf”. Trước khi kết thúc, tự kiểm tra từng trang để bảo đảm không có chữ bị cắt, bảng vượt lề, trang trắng bất thường, hình mờ hoặc heading đứng một mình cuối trang. Đầu ra cuối cùng chỉ gồm nội dung tài liệu, không thêm lời nhắn của AI.
